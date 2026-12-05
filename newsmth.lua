@@ -80,8 +80,11 @@ processed = function(url)
 end
 
 find_item = function(url)
-  if item_map[url] then
-    local raw = item_map[url]
+  local raw = item_map[url]
+  if not raw and string.sub(url, 1, 12) == "item-name://" then
+    raw = string.sub(url, 13)
+  end
+  if raw then
     local b, tid = string.match(raw, "^thread:([A-Za-z0-9_.%-]+)/(%d+)$")
     if b and tid then
       return {["type"] = "thread", ["board"] = b, ["value"] = b .. "/" .. tid, ["raw"] = raw}
@@ -91,13 +94,15 @@ find_item = function(url)
       return {["type"] = "board", ["board"] = b, ["value"] = b, ["raw"] = raw}
     end
   end
-  local b, tid = string.match(url, "^https?://www%.newsmth%.net/nForum/article/([A-Za-z0-9_.%-]+)/(%d+)")
-  if b and tid then
-    return {["type"] = "thread", ["board"] = b, ["value"] = b .. "/" .. tid, ["raw"] = "thread:" .. b .. "/" .. tid}
-  end
-  b = string.match(url, "^https?://www%.newsmth%.net/nForum/board/([A-Za-z0-9_.%-]+)")
-  if b then
-    return {["type"] = "board", ["board"] = b, ["value"] = b, ["raw"] = "board:" .. b}
+  if not item_name then
+    local b, tid = string.match(url, "^https?://www%.newsmth%.net/nForum/article/([A-Za-z0-9_.%-]+)/(%d+)")
+    if b and tid then
+      return {["type"] = "thread", ["board"] = b, ["value"] = b .. "/" .. tid, ["raw"] = "thread:" .. b .. "/" .. tid}
+    end
+    b = string.match(url, "^https?://www%.newsmth%.net/nForum/board/([A-Za-z0-9_.%-]+)")
+    if b then
+      return {["type"] = "board", ["board"] = b, ["value"] = b, ["raw"] = "board:" .. b}
+    end
   end
   return nil
 end
@@ -177,8 +182,9 @@ wget.callbacks.get_urls = function(file, url, is_css, iri)
       end
     end
 
-    for raw_content in string.gmatch(html, '<td class="a%-content">(.-)</td>') do
-      for src in string.gmatch(raw_content, '<img[^>]*src="([^"]*)"') do
+    for raw_content in string.gmatch(html, '<td[^>]*class="a%-content"[^>]*>(.-)</td>') do
+      extract_outlinks(raw_content)
+      for src in string.gmatch(raw_content, '<img[^>]*src=["\']([^"\']*)["\']') do
         if src ~= "" then
           local img = src
           if string.sub(img, 1, 2) == "//" then
