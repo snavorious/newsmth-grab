@@ -102,15 +102,16 @@ find_item = function(url)
       return {["type"] = "board", ["board"] = b, ["value"] = b, ["raw"] = raw}
     end
   end
-  if not item_name then
-    local b, tid = string.match(url, "^https?://www%.newsmth%.net/nForum/article/([A-Za-z0-9_.%-]+)/(%d+)")
-    if b and tid then
-      return {["type"] = "thread", ["board"] = b, ["value"] = b .. "/" .. tid, ["raw"] = "thread:" .. b .. "/" .. tid}
-    end
-    b = string.match(url, "^https?://www%.newsmth%.net/nForum/board/([A-Za-z0-9_.%-]+)")
-    if b then
-      return {["type"] = "board", ["board"] = b, ["value"] = b, ["raw"] = "board:" .. b}
-    end
+  -- Redirect attribution: must run for every URL, not just the first item's
+  -- URLs, so sub-items 2..N in a multi-item batch are attributed to their own
+  -- seeded item even if the fetched URL differs from the seed.
+  local b, tid = string.match(url, "^https?://[%w%-%.]*newsmth%.net/nForum/article/([A-Za-z0-9_.%-]+)/(%d+)")
+  if b and tid then
+    return {["type"] = "thread", ["board"] = b, ["value"] = b .. "/" .. tid, ["raw"] = "thread:" .. b .. "/" .. tid}
+  end
+  b = string.match(url, "^https?://[%w%-%.]*newsmth%.net/nForum/board/([A-Za-z0-9_.%-]+)")
+  if b then
+    return {["type"] = "board", ["board"] = b, ["value"] = b, ["raw"] = "board:" .. b}
   end
   return nil
 end
