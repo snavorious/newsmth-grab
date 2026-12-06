@@ -183,7 +183,7 @@ wget.callbacks.get_urls = function(file, url, is_css, iri)
   end
 
   -- Thread pagination & embedded post images
-  local board, tid = string.match(url, "^https?://www%.newsmth%.net/nForum/article/([A-Za-z0-9_.%-]+)/(%d+)")
+  local board, tid = string.match(url, "^https?://[%w%-%.]*newsmth%.net/nForum/article/([A-Za-z0-9_.%-]+)/(%d+)")
   if board and tid then
     local is_page1 = not string.match(url, "%?p=%d+")
     if is_page1 then
@@ -221,7 +221,7 @@ wget.callbacks.get_urls = function(file, url, is_css, iri)
   end
 
   -- Board pagination
-  local bname = string.match(url, "^https?://www%.newsmth%.net/nForum/board/([A-Za-z0-9_.%-]+)$")
+  local bname = string.match(url, "^https?://[%w%-%.]*newsmth%.net/nForum/board/([A-Za-z0-9_.%-]+)$")
   if bname then
     local total_pages = 1
     for p in string.gmatch(html, "board/[A-Za-z0-9_.%-]+%?p=(%d+)") do
